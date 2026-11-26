@@ -12,7 +12,7 @@ import themePlugin from '@fullcalendar/react/themes/classic'
 import dayGridPlugin from '@fullcalendar/react/daygrid'
 import timeGridPlugin from '@fullcalendar/react/timegrid'
 import interactionPlugin from '@fullcalendar/react/interaction'
-import { INITIAL_EVENTS } from './event-utils'
+import { FULL_EVENT_DATA } from './events_data'
 
 import '@fullcalendar/react/skeleton.css'
 import '@fullcalendar/react/themes/classic/theme.css'
@@ -33,8 +33,8 @@ interface DemoAppState {
   isModalOpen: boolean
   selectedEvent: EventInput,
   filterSelect: {
-    stores: String[]
-    games: String[]
+    stores: string[]
+    games: string[]
   }
 }
 
@@ -54,13 +54,11 @@ const style = {
   p: 4,
 };
 
-const FILTER_OPTIONS = ["stores", "games"]
-
 export default class DemoApp extends React.Component<{}, DemoAppState> {
 
   state: DemoAppState = {
     weekendsVisible: true,
-    selectedEvent: INITIAL_EVENTS[0],
+    selectedEvent: FULL_EVENT_DATA[0],
     isModalOpen: false,
     filterSelect: {
       stores: [],
@@ -69,19 +67,19 @@ export default class DemoApp extends React.Component<{}, DemoAppState> {
   }
 
   events: EventSelection = {
-    events: [...INITIAL_EVENTS]
+    events: [...FULL_EVENT_DATA]
   }
 
   calendarRef = React.createRef<CalendarRef>();
 
   reloadCalendar = () => {
     const calendarApi = this.calendarRef.current.getApi();
-    console.log(calendarApi)
+    //console.log(calendarApi)
     calendarApi.removeAllEvents();
     calendarApi.addEventSource(this.events.events)
   }
 
-  renderValue = (value: String[]) => {
+  renderValue = (value: string[]) => {
     return value.join(", ");
   }
 
@@ -156,9 +154,9 @@ export default class DemoApp extends React.Component<{}, DemoAppState> {
             <h3>Store</h3>
             <FormControl fullWidth>
               <InputLabel id="Store Label">Store</InputLabel>
-              <Select multiple renderValue={this.renderValue} defaultValue={[]} onChange={this.handleFilterChange}>
+              <Select multiple renderValue={this.renderValue} defaultValue={[]} onChange={this.handleStoreFilterChange}>
                 {STORES.map((store) => (
-                  <MenuItem key={store.name} value={{"name": store.name, "filterType": "stores"}}>
+                  <MenuItem key={store.name} value={store.name}>
                   {store.name}
                 </MenuItem>
                 ))}
@@ -169,9 +167,9 @@ export default class DemoApp extends React.Component<{}, DemoAppState> {
             <h3>Game</h3>
             <FormControl fullWidth>
               <InputLabel id="Game Label">Game</InputLabel>
-              <Select multiple renderValue={this.renderValue} defaultValue={[]} onChange={this.handleFilterChange}>
+              <Select multiple renderValue={this.renderValue} defaultValue={[]} onChange={this.handleGameFilterChange}>
                 {GAMES.map((game) => (
-                  <MenuItem key={game.name} value={{"name": game.name, "filterType": "games"}}>
+                  <MenuItem key={game.name} value={game.name}>
                   {game.name}
                 </MenuItem>
                 ))}
@@ -183,19 +181,26 @@ export default class DemoApp extends React.Component<{}, DemoAppState> {
     )
   }
 
-  handleFilterChange = (event: React.ChangeEvent<{value: unknown}>) => {
-    let rawFilters = event.target.value as {name: string, filterType: string}[];
-    let filterSelection = rawFilters.reduce((acc, { name, filterType }) => {
-        (acc[filterType] ??= []).push(name);
-        return acc;
-      }, {} as Record<string, string[]>);
-    FILTER_OPTIONS.forEach((filter) => {
-      filterSelection[filter] ??= []
-    })
-    console.log(filterSelection)
-    this.state.filterSelect = filterSelection
-    this.applyFilter()
+  handleStoreFilterChange = (event: React.ChangeEvent<{value: unknown}>) => {
+    this.handleFilterChange(event, "stores")
   }
+
+  handleGameFilterChange = (event: React.ChangeEvent<{value: unknown}>) => {
+    this.handleFilterChange(event, "games")
+  }
+
+  handleFilterChange = (event: React.ChangeEvent<{value: unknown}>, filterType: string) => {
+    let rawFilters = event.target.value as string[];
+    console.log(rawFilters)
+
+    const filterSelection = {
+        ...this.state.filterSelect,
+        [filterType]: rawFilters
+    };
+
+    this.state.filterSelect = filterSelection;
+    this.applyFilter();
+}
 
   areFiltersCleared = () => {
     // TODO: Improve this to map automatically
@@ -205,18 +210,17 @@ export default class DemoApp extends React.Component<{}, DemoAppState> {
 
   applyFilter = () => {
     if (this.areFiltersCleared()) {
-      this.events.events = INITIAL_EVENTS
+      this.events.events = FULL_EVENT_DATA
     } else {
-      let filteredEvents = INITIAL_EVENTS
+      let filteredEvents = FULL_EVENT_DATA
       if(this.state.filterSelect.stores.length > 0) {
-        filteredEvents = filteredEvents.filter((event) => { return this.state.filterSelect.stores.includes(event.store.name)})
+        filteredEvents = filteredEvents.filter((event) => { return this.state.filterSelect.stores.includes(event.store?.name)})
       }
       if(this.state.filterSelect.games.length > 0) {
-        filteredEvents = filteredEvents.filter((event) => { return this.state.filterSelect.games.includes(event.game.name)})
+        filteredEvents = filteredEvents.filter((event) => { return this.state.filterSelect.games.includes(event.game?.name)})
       }
 
       this.events.events = filteredEvents
-      console.log(this.events.events)
     }
 
     this.reloadCalendar();
@@ -233,7 +237,6 @@ export default class DemoApp extends React.Component<{}, DemoAppState> {
   }
 
   handleEventClick = (clickInfo: EventClickInfo) => {
-    console.log(clickInfo.event)
     let eventInfo = this.parseEvent(clickInfo)
     this.setState({
       isModalOpen: true,

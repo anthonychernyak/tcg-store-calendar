@@ -21,6 +21,24 @@ export const GAMES: Game[] = [
   },
   {
     "name": "Yu-gi-oh"
+  },
+  {
+    "name": "One Piece"
+  },
+  {
+    "name": "Flesh & Blood"
+  },
+  {
+    "name": "Magic: the Gathering"
+  },
+  {
+    "name": "Weiss Schwarz"
+  },
+  {
+    "name": "Gundam"
+  },
+  {
+    "name": "Hololive"
   }
 ]
 
@@ -48,10 +66,10 @@ export const INITIAL_EVENTS: EventInput[] = [
   },
   {
     id: "1",
-    title: 'Riftbound Play for Packs',
+    title: 'Pokemon Play for Packs',
     start: todayStr + 'T20:00:00',
     store: STORES[0],
-    game: GAMES[0],
+    game: GAMES[1],
     format: "Draft"
   },
     {
